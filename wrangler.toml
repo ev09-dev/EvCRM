@@ -1,0 +1,36 @@
+# EvCRM — Cloudflare Workers + D1 + KV + R2
+# Docs: CLOUDFLARE.md
+# 1) npx wrangler d1 create evcrm-db  → copy database_id below
+# 2) npx wrangler kv namespace create CACHE → copy id below
+# 3) npx wrangler r2 bucket create evcrm-exports
+# 4) npx wrangler d1 execute evcrm-db --file=migrations/0001_init.sql
+# 5) npx wrangler deploy
+
+name = "evcrm"
+main = ".open-next/worker.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+[vars]
+NEXTJS_ENV = "production"
+
+# --- D1 Database (Kanban: leads, activity_log, outreach_messages) ---
+[[d1_databases]]
+binding = "DB"
+database_name = "evcrm-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# --- KV Store (leads list cache, 30s TTL) ---
+[[kv_namespaces]]
+binding = "CACHE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# --- R2 Object Store (CSV exports) ---
+[[r2_buckets]]
+binding = "EXPORTS"
+bucket_name = "evcrm-exports"
+
+# --- Observability ---
+[observability]
+enabled = true
