@@ -6,7 +6,7 @@ import {
   Mail, MessageCircle, Users, Target, Clock, Download, Trash2, RefreshCw,
   Wand2, KanbanSquare, Users2, ArrowRight, TrendingUp, MapPin, DollarSign,
   Building2, KeyRound, Bell, Shield, UserPlus, AlertTriangle, RotateCcw,
-  Save, CheckCheck, History, ListChecks, Zap, Globe, Database,
+  Save, CheckCheck, History, ListChecks, Zap, Globe,
 } from "lucide-react";
 import { BUSINESS_TYPES, COUNTRIES, ROLES, REJECT_REASONS, scoreColor, avatarColor, initials, type Lead } from "@/lib/mock-data";
 
@@ -612,17 +612,6 @@ export function SettingsView({ ctx }: { ctx: any }) {
   const [team, setTeam] = useState([{ name: "Alex Rivera", email: "alex@evcrm.io", role: "Owner" }, { name: "Mia Chen", email: "mia@evcrm.io", role: "SDR" }]);
   const [invite, setInvite] = useState("");
   const [testing, setTesting] = useState("");
-  const [cfStatus, setCfStatus] = useState<any>(null);
-  const [cfBusy, setCfBusy] = useState("");
-
-  const loadCfStatus = async () => {
-    try {
-      const res = await fetch("/api/cloudflare");
-      setCfStatus(await res.json());
-    } catch {}
-  };
-
-  useEffect(() => { loadCfStatus(); }, []);
 
   useEffect(() => {
     try {

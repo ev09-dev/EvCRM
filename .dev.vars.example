@@ -1,5 +1,0 @@
-# Cloudflare Workers secrets (copy to .dev.vars for local wrangler dev)
-# Never commit real keys. Production: wrangler secret put <NAME>
-NEXTJS_ENV=local
-AISA_API_KEY=
-OPENROUTER_API_KEY=

@@ -75,21 +75,9 @@ export default function Home() {
   const [profileLead, setProfileLead] = useState<Lead | null>(null);
   const [scheduleLead, setScheduleLead] = useState<Lead | null>(null);
   const [scheduleWhen, setScheduleWhen] = useState("2026-05-14T10:00");
-  const [showNotes, setShowNotes] = useState(false);
+   const [showNotes, setShowNotes] = useState(false);
   const [activeNav, setActiveNav] = useState("Dashboard");
-  const [storeDriver, setStoreDriver] = useState<string>("pg");
   const countryRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    fetch("/api/cloudflare").then((r) => r.json()).then((d) => { if (d?.driver) setStoreDriver(d.driver); }).catch(() => {});
-  }, []);
-
-  const toast = useCallback((title: string, desc?: string, kind: Toast["kind"] = "success") => {
-    const id = Date.now() + Math.random();
-    setToasts((t) => [...t, { id, title, desc, kind }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 4200);
-  }, []);
-
   const loadLeads = useCallback(async () => {
     try {
       let res = await fetch("/api/leads");
@@ -436,10 +424,9 @@ export default function Home() {
                       <p className="text-xs text-slate-400">Powered by <span className="font-semibold text-indigo-300">AISA API</span> • mock mode — replace with live key</p>
                     </div>
                   </div>
-                  <div className="ml-auto flex items-center gap-2">
-                    <span className="hidden items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400 pulse-dot" /> AISA connected (mock)</span>
-                    <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"><Download className="h-3.5 w-3.5" /> Export CSV</button>
-                  </div>
+                   const [showNotes, setShowNotes] = useState(false);
+  const [activeNav, setActiveNav] = useState("Dashboard");
+  const countryRef = useRef<HTMLDivElement>(null);
                 </div>
               </div>
 

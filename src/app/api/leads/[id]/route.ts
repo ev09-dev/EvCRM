@@ -1,37 +1,42 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
-import { kvInvalidateLeads } from "@/lib/cloudflare-store";
-import { eq } from "drizzle-orm";
-
+import { db } from "@/db";
+import { leads, activityLog } from "@/db/schema";
+import { desc, eq } from "drizzle-orm";
 export const dynamic = "force-dynamic";
-
-async function getSchema(driver: string) {
-  if (driver === "d1") return await import("@/db/schema-sqlite");
-  return await import("@/db/schema");
+export async function GET() {
+  const rows = await db.select().from(leads).orderBy(desc(leads.leadScore));
+  return NextResponse.json({ leads: rows });
 }
-
-export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const { id } = await ctx.params;
-  const { db, driver } = await getDb();
-  const { leads, activityLog } = await getSchema(driver);
+// DELETE /api/leads — clear all leads (Settings danger zone)
+export async function DELETE() {
+  await db.delete(leads);
+  return NextResponse.json({ ok: true });
+}
+export async function POST(req: Request) {
   const body = await req.json();
-  const updates: any = { updatedAt: new Date() };
-  if (body.status) updates.status = body.status;
-  if (body.reason !== undefined) updates.reason = body.reason;
-  if (body.followUpAt !== undefined) updates.followUpAt = body.followUpAt;
-  if (body.archived !== undefined) updates.archived = body.archived;
-  if (body.nextStep) updates.nextStep = body.nextStep;
-  const [row] = await db.update(leads).set(updates).where(eq(leads.id, Number(id))).returning();
-  await db.insert(activityLog).values({ action: `status:${body.status || "update"}`, leadId: Number(id), details: body.reason ? `Reason: ${body.reason}` : body.followUpAt ? `Follow-up: ${body.followUpAt}` : "", createdAt: new Date() });
-  await kvInvalidateLeads();
-  return NextResponse.json({ lead: row, driver });
-}
-
-export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const { id } = await ctx.params;
-  const { db, driver } = await getDb();
-  const { leads } = await getSchema(driver);
-  await db.delete(leads).where(eq(leads.id, Number(id)));
-  await kvInvalidateLeads();
-  return NextResponse.json({ ok: true, driver });
+  // body can be { leads: [...] } bulk insert from search, or single lead
+  if (body.leads && Array.isArray(body.leads)) {
+    const inserted: any[] = [];
+    for (const l of body.leads) {
+      const [row] = await db.insert(leads).values({
+        company: l.company, contactName: l.contactName, role: l.role, email: l.email,
+        whatsapp: l.whatsapp, website: l.website, linkedin: l.linkedin, twitter: l.twitter,
+        facebook: l.facebook, instagram: l.instagram, country: l.country, businessType: l.businessType,
+        revenue: l.revenue, employees: l.employees, leadScore: l.leadScore, status: l.status || "unvalidated",
+        nextStep: l.nextStep, insight: l.insight, source: "search",
+      }).returning();
+      inserted.push(row);
+    }
+    await db.insert(activityLog).values({ action: "search", details: `Search returned ${inserted.length} leads (${body.filters?.businessType || "mixed"})` });
+    return NextResponse.json({ leads: inserted });
+  }
+  const l = body;
+  const [row] = await db.insert(leads).values({
+    company: l.company, contactName: l.contactName, role: l.role, email: l.email,
+    whatsapp: l.whatsapp, website: l.website, linkedin: l.linkedin, twitter: l.twitter,
+    facebook: l.facebook, instagram: l.instagram, country: l.country, businessType: l.businessType,
+    revenue: l.revenue, employees: l.employees, leadScore: l.leadScore, status: l.status || "unvalidated",
+    nextStep: l.nextStep, insight: l.insight, source: l.source || "manual",
+  }).returning();
+  return NextResponse.json({ lead: row });
 }
